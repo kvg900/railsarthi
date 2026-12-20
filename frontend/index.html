@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RailSarthi | Train Delay Prediction and Journey Alerts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#14325f;--navy-d:#0d2344;--amber:#f28c28;--bg:#eef2f7;--card:#fff;--line:#cfd8e3;--head:#e4ecf6;
+--ink:#1a2433;--mute:#566377;--ok:#1e7b3a;--warn:#a95f00;--bad:#b3261e;--blue:#1f5fb0;--font:'Noto Sans','Segoe UI',system-ui,Arial,sans-serif}
+*{box-sizing:border-box}html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--font)}
+a{color:var(--blue)}
+.skip{position:absolute;left:-999px;top:0;background:#fff;color:var(--navy);padding:8px 14px;z-index:10;font-weight:600}.skip:focus{left:8px;top:8px}
+.util{background:var(--navy-d);color:#dbe6f5;font-size:.8125rem}
+.util .in{max-width:1200px;margin:0 auto;padding:6px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.util button{background:transparent;color:#fff;border:1px solid #5c7396;border-radius:3px;padding:1px 8px;margin-left:4px;font:inherit;cursor:pointer}
+.brand{background:var(--navy);color:#fff;border-bottom:4px solid var(--amber)}
+.brand .in{max-width:1200px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:1.65rem;line-height:1.1;font-weight:700}.brand p{margin:2px 0 0;color:#c8d6ea;font-size:.9rem}
+.brand .date{margin-left:auto;text-align:right;font-size:.85rem;color:#c8d6ea}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+nav .in{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px;font:600 .95rem var(--font);color:var(--navy);cursor:pointer}
+nav button[aria-selected=true]{border-bottom-color:var(--amber);background:var(--head)}
+nav button:hover{background:var(--head)}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #7aa7e6;outline-offset:2px}
+main{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
+.panel[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;margin-bottom:18px}
+.card>h2{margin:0;padding:10px 16px;background:var(--navy);color:#fff;font-size:1.05rem;font-weight:600;border-radius:3px 3px 0 0}
+.card .body{padding:16px}
+.grid2{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.grid2{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--navy);margin-bottom:3px}
+input,select{width:100%;font:inherit;padding:9px 10px;border:1px solid #9fb0c6;border-radius:3px;background:#fff;color:var(--ink)}
+select{padding:8px 6px}
+.btn{font:600 .95rem var(--font);padding:9px 18px;border-radius:3px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}
+.btn:hover{background:var(--navy-d)}.btn.alt{background:var(--amber);border-color:#d27413;color:#1a1204}.btn.alt:hover{background:#e07f1b}
+.btn.ghost{background:#fff;color:var(--navy)}.btn:disabled{opacity:.5;cursor:default}.btn.sm{padding:4px 10px;font-size:.85rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.mute{color:var(--mute)}.small{font-size:.85rem}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.info{color:var(--blue)}
+.note{border-left:4px solid var(--blue);background:#eaf2fd;padding:8px 12px;margin:10px 0;font-size:.9rem}
+.note.ok{border-color:var(--ok);background:#e8f5ec;color:var(--ink)}.note.bad{border-color:var(--bad);background:#fdecea;color:var(--ink)}.note.warn{border-color:var(--amber);background:#fff4e5;color:var(--ink)}
+.scroll{overflow-x:auto}.sr{position:absolute;left:-9999px}.mt{margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+caption{text-align:left;padding:0 0 8px;color:var(--mute);font-size:.85rem}
+th{background:var(--head);color:var(--navy);text-align:left;padding:8px 10px;border-bottom:2px solid #b7c6da;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.off td{background:#f6f7f9;color:#7b8798}
+.rank{display:inline-block;min-width:30px;text-align:center;border-radius:3px;background:var(--navy);color:#fff;font-weight:700;padding:2px 6px}
+.rank.best{background:var(--ok)}.rank.none{background:#c3ccd8;color:#3b475a}
+.tn{font-weight:700;color:var(--navy)}
+.badge{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 7px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.sub{font-size:.8rem;color:var(--mute)}
+meter{width:60px;height:8px;vertical-align:middle}
+.legs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.chip{border:1px solid var(--line);background:var(--head);border-radius:3px;padding:4px 9px;font-size:.88rem}
+.status{font-size:1.6rem;font-weight:700;margin:0}
+.leg{border-top:1px solid var(--line);padding:12px 0}
+.track{height:12px;background:#dfe6ef;border-radius:6px;margin:8px 0 4px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}.track .g{background:var(--ok)}.track .r{background:var(--bad)}
+.conn{border-left:4px solid currentColor;padding:4px 10px;margin:6px 0 6px 4px;background:#f6f8fb;color:var(--ink)}
+footer{background:var(--navy-d);color:#b9c8de;font-size:.82rem;padding:18px 16px}footer .in{max-width:1200px;margin:0 auto}
+@media(max-width:640px){.brand .date{margin-left:0;text-align:left}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="util"><div class="in">
+ <span>Independent prediction service. Not affiliated with Indian Railways or IRCTC. Live data via RailKit.</span>
+ <span>Text size <button id="tsm" aria-label="Decrease text size">A-</button><button id="tsn" aria-label="Normal text size">A</button><button id="tsl" aria-label="Increase text size">A+</button></span>
+</div></div>
+<header class="brand"><div class="in">
+ <svg width="46" height="46" viewBox="0 0 44 44" role="img" aria-label="RailSarthi logo"><rect width="44" height="44" rx="8" fill="#fff"/><path d="M17 7 9 37M27 7l8 30" stroke="#14325f" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M15 16h14M13 23h18M11 30h22" stroke="#f28c28" stroke-width="3.2" stroke-linecap="round"/></svg>
+ <div><h1>RailSarthi</h1><p>Train delay prediction, journey alerts and better travel plans</p></div>
+ <div class="date"><div id="today"></div><div>Indian Standard Time</div></div>
+</div></header>
+<nav aria-label="Main"><div class="in" role="tablist">
+ <button role="tab" id="t-search" aria-selected="true" aria-controls="p-search">Search Trains</button>
+ <button role="tab" id="t-journey" aria-selected="false" aria-controls="p-journey">My Journey</button>
+ <button role="tab" id="t-forecast" aria-selected="false" aria-controls="p-forecast">Next-day Forecast</button>
+ <button role="tab" id="t-about" aria-selected="false" aria-controls="p-about">About</button>
+</div></nav>
+
+<main id="main">
+<!-- ============ SEARCH ============ -->
+<section class="panel" id="p-search" role="tabpanel" aria-labelledby="t-search">
+ <div class="grid2">
+  <div class="card"><h2>Plan your journey</h2><div class="body">
+   <div class="fields">
+    <div><label for="f">From (station code)</label><input id="f" value="NDLS" maxlength="6" autocomplete="off"></div>
+    <div><label for="t">To (station code)</label><input id="t" value="CNB" maxlength="6" autocomplete="off"></div>
+    <div><label for="d">Date of journey</label><input id="d" type="date"></div>
+   </div>
+   <div class="row"><button class="btn alt" id="go">Search trains</button>
+    <div style="min-width:210px"><label for="sort" style="margin:0 0 2px">Rank trains by</label>
+     <select id="sort"><option value="delay">Lowest expected delay</option><option value="arrival">Earliest predicted arrival</option><option value="departure">Departure time</option></select></div>
+    <label style="margin:0;font-weight:400"><input id="hide" type="checkbox" style="width:auto"> Hide trains already departed or arrived</label></div>
+   <div id="smsg" class="small mute" aria-live="polite"></div>
+  </div></div>
+  <div class="card"><h2>Your plan</h2><div class="body">
+   <div id="legs" class="legs"><span class="mute small">Select a train from the results. Add a second train for a connection.</span></div>
+   <label for="mt">Time I need to change trains (for connections)</label>
+   <select id="mt"><option value="10">Same platform: 10 min</option><option value="15" selected>Standard: 15 min</option><option value="25">Different platform: 25 min</option><option value="40">Large station or long walk: 40 min</option></select>
+   <div style="height:10px"></div>
+   <label for="em">Email for alerts</label><input id="em" type="email" placeholder="you@example.com" autocomplete="email">
+   <div class="row"><button class="btn" id="watch" disabled>Subscribe and watch</button></div>
+   <div id="wmsg" class="small" aria-live="polite"></div>
+  </div></div>
+ </div>
+ <div class="card"><h2>Trains, most preferred first</h2><div class="body">
+  <div id="res"><p class="mute">Search to see trains ranked by expected delay at your destination.</p></div>
+ </div></div>
+</section>
+
+<!-- ============ JOURNEY ============ -->
+<section class="panel" id="p-journey" role="tabpanel" aria-labelledby="t-journey" hidden>
+ <div id="jv"></div>
+</section>
+
+<!-- ============ FORECAST ============ -->
+<section class="panel" id="p-forecast" role="tabpanel" aria-labelledby="t-forecast" hidden>
+ <div class="card"><h2>Next-day delay forecast</h2><div class="body">
+  <p class="mute small">Typical delay at each station from the train's most recent runs (at least 15 days of history, using the latest 30 days), shifted by how the latest day went when that has proven useful. Computed on request from data we already hold.</p>
+  <div class="fields">
+   <div><label for="ft">Train number</label><input id="ft" maxlength="5" inputmode="numeric" placeholder="12345"></div>
+   <div><label for="fd">Date</label><input id="fd" type="date"></div>
+  </div>
+  <div class="row"><button class="btn" id="fgo">Show forecast</button></div>
+  <div id="fres" class="mt" aria-live="polite"></div>
+ </div></div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="panel" id="p-about" role="tabpanel" aria-labelledby="t-about" hidden>
+ <div class="card"><h2>How RailSarthi works</h2><div class="body">
+  <p><b>Ranking.</b> Trains are listed from most to least preferred by their expected delay at your destination. Trains without enough data are listed after rated ones, and trains you can no longer take are shown last.</p>
+  <p><b>Prediction.</b> For a running train: its current delay plus the typical change in delay on that route. For a train that has not started: its usual delay on the same weekday. When our own history is thin we use RailKit's 3-month averages and say so.</p>
+  <p><b>Connections.</b> Enter both trains and how long you need to change (same platform, another platform, a big station). RailSarthi compares when your first train is expected to arrive with when the second leaves, using the spread of that train's past delays, and tells you the chance of missing it along with the next services you could take.</p>
+  <p><b>When we alert.</b> Updates can be patchy, so we alert when a problem gets worse or changes materially, wait a cooling-off period before repeating, flag data that looks old or low-confidence, and send an all-clear when things recover.</p>
+  <p><b>Alerts.</b> After you subscribe and confirm the email, you are alerted about delays, missed connections and cancellations, with better options. Alerts stop automatically when you arrive.</p>
+  <p class="small mute">Predictions are statistical estimates, not guarantees. Confirm train timings with official sources before travelling.</p>
+ </div></div>
+</section>
+</main>
+<footer><div class="in">RailSarthi is an independent project and is not affiliated with, or endorsed by, Indian Railways, IRCTC or CRIS. Live running data is supplied by the unofficial RailKit API and may lag behind actual train positions.</div></footer>
+
+<script src="config.js"></script>
+<script>
+const API=window.RAILSARTHI_API,$=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const istNow=()=>new Date(Date.now()+5.5*3600e3), iso=d=>d.toISOString().slice(0,10);
+const TODAY=iso(istNow()), TOMORROW=iso(new Date(istNow().getTime()+864e5));
+let legs=[], tripDate="", trains=[], jtimer=null, currentJ=null;
+$("#d").value=TOMORROW; $("#fd").value=TOMORROW;
+$("#today").textContent=istNow().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+
+/* ---------- helpers ---------- */
+async function api(path,opt){
+  let r; try{r=await fetch(API+path,{headers:{"content-type":"application/json"},...opt})}catch(e){throw Error("Cannot reach the service. Check config.js.")}
+  const b=r.status===204?{}:await r.json().catch(()=>({}));
+  if(!r.ok) throw Error(b.message||b.error||("HTTP "+r.status)); return b}
+const hm=s=>s?String(s).slice(-5):"--:--";
+const dayOf=s=>s?String(s).slice(0,10):"";
+const when=s=>!s?"--":(dayOf(s)===TODAY||String(s).length<=5?hm(s):hm(s)+" ("+String(s).slice(8,10)+"/"+String(s).slice(5,7)+")");
+const BASIS={actual:"Actual","live+history":"Live + history",live_only:"Live only",history_dow:"Same-weekday history",history_only:"Past runs",provider_avg:"RailKit 3-month average",insufficient_data:"Not enough data"};
+const LEG={YET_TO_ARRIVE:["info",t=>t.start_date>TODAY?"Scheduled":(t.from_is_origin?"Yet to depart ":"Yet to reach ")+t.from],EN_ROUTE:["ok",t=>"Left "+t.from+", en route"],ARRIVED:["mute",t=>"Arrived at "+t.to],CANCELLED:["bad",()=>"Cancelled"],NO_DATA:["mute",()=>"No live data"]};
+function dur(m,signed){
+  if(m==null||isNaN(m)) return "unknown";
+  const neg=m<0,a=Math.abs(Math.round(m));let t;
+  if(a<60)t=a+" min";else if(a<1440){const h=Math.floor(a/60),r=a%60;t=h+" h"+(r?" "+r+" min":"")}
+  else{const d=Math.floor(a/1440),h=Math.floor((a%1440)/60);t=d+" d"+(h?" "+h+" h":"")}
+  return (neg?"-":signed?"+":"")+t}
+function delayCell(p){
+  if(p.pred==null) return '<span class="mute">Not enough data</span>';
+  const v=p.pred, cls=v>=30?"bad":v>=10?"warn":"ok", txt=v<0?dur(-v)+" early":v===0?"On time":dur(v,true);
+  const rng=(p.lo!=null&&p.hi!=null&&p.lo!==p.hi)?`<div class="sub">likely ${dur(p.lo,true)} to ${dur(p.hi,true)}</div>`:"";
+  return `<b class="${cls}">${txt}</b>${rng}`}
+function arrTxt(full){
+  if(!full) return "-";
+  const n=Math.round((Date.parse(String(full).slice(0,10))-Date.parse(tripDate))/864e5);
+  return hm(full)+(n>0?` <span class="sub">(+${n} day${n>1?"s":""})</span>`:"")}
+function setText(px){const sz=px||localStorage.rsText||"16";localStorage.rsText=sz;document.documentElement.style.fontSize=sz+"px"}
+$("#tsm").onclick=()=>setText(String(Math.max(13,(+localStorage.rsText||16)-2)));$("#tsn").onclick=()=>setText("16");$("#tsl").onclick=()=>setText(String(Math.min(22,(+localStorage.rsText||16)+2)));setText();
+
+/* ---------- tabs ---------- */
+function show(tab){["search","journey","forecast","about"].forEach(n=>{$("#p-"+n).hidden=n!==tab;$("#t-"+n).setAttribute("aria-selected",n===tab)})}
+["search","journey","forecast","about"].forEach(n=>$("#t-"+n).onclick=()=>{show(n);if(n==="journey")route()});
+
+/* ---------- search ---------- */
+$("#go").onclick=async()=>{
+  const q=new URLSearchParams({from:$("#f").value,to:$("#t").value,date:$("#d").value,sort:$("#sort").value});
+  $("#smsg").textContent="Searching and ranking trains. The first search of a route can take up to 20 seconds.";$("#res").innerHTML="";
+  try{const r=await api("/trains?"+q);trains=r.trains;tripDate=$("#d").value;$("#smsg").textContent="";
+    renderResults(r.truncated)}catch(e){$("#smsg").innerHTML=`<span class="bad">${esc(e.message)}</span>`}};
+$("#hide").onchange=()=>renderResults(0);
+$("#sort").onchange=()=>{if(trains.length)$("#go").click()};
+function renderResults(trunc){
+  const list=trains.filter(t=>!$("#hide").checked||t.boardable);
+  if(!list.length){$("#res").innerHTML='<p class="mute">No trains to show for this search.</p>';return}
+  const by={delay:"expected delay at",arrival:"predicted arrival time at",departure:"departure time from"}[$("#sort").value];
+  $("#res").innerHTML=(trunc?`<div class="note warn">Showing the first set of trains; ${trunc} more could not be loaded in time. Search again to load them.</div>`:"")+
+  `<div class="scroll"><table><caption>${list.length} trains from ${esc(list[0].from)} to ${esc(list[0].to)} on ${esc(tripDate)}. Ranked by ${by} ${esc(list[0].to)}${$("#sort").value==="departure"?"":", best first"}.</caption>
+  <thead><tr><th>Rank</th><th>Train</th><th>Departs</th><th>Scheduled arrival</th><th>Predicted arrival</th><th>Live status</th><th>Expected delay</th><th>Based on</th><th><span class="sr">Select</span></th></tr></thead><tbody>`+
+  list.map(t=>{const [c,f]=LEG[t.leg_status]||LEG.NO_DATA,p=t.predicted_delay_at_dest,dc=p.pred==null?"":p.pred>=30?"bad":p.pred>=10?"warn":"ok";
+   const rk=t.preferred_rank?`<span class="rank ${t.preferred_rank===1?"best":""}">${t.preferred_rank}</span>${t.preferred_rank===1?'<div class="sub ok">Best pick</div>':""}`:`<span class="rank none">-</span>`;
+   const live=`<span class="badge ${c}">${esc(f(t))}</span>`+(t.current_delay!=null&&t.leg_status!=="ARRIVED"?`<div class="sub">Now ${dur(t.current_delay,true)} at ${esc(t.last_station)}</div>`:"")+
+     (t.provider_update?`<div class="sub">Updated ${hm(t.provider_update)} IST</div>`:"")+(t.data_stale?`<div class="sub bad">May be outdated (${dur(t.data_age_min)} old)</div>`:"");
+   const pick=t.boardable||t.leg_status==="EN_ROUTE";   // an en-route train can still be tracked: "I'm already on it"
+   return `<tr class="${pick?"":"off"}"><td>${rk}</td><td><span class="tn">${esc(t.train_no)}</span><div>${esc(t.name)}</div></td><td>${esc(t.sched_dep)}</td><td>${esc(t.sched_arr)}</td>
+   <td>${p.pred==null?'<span class="mute">-</span>':`<b class="${dc}">${arrTxt(t.predicted_arrival)}</b>`}</td><td>${live}</td>
+   <td>${delayCell(p)}</td><td><div class="small">${esc(BASIS[p.basis]||p.basis)}</div>${p.pred!=null?`<meter min="0" max="1" value="${p.conf}" title="Confidence score ${p.conf}"></meter> <span class="sub">${p.conf}${p.n?` · ${p.n} runs`:""}</span>`:""}</td>
+   <td>${pick?`<button class="btn sm" data-add="${esc(t.train_no)}">${t.boardable?"Select":"I'm on this train"}</button>`:""}</td></tr>`}).join("")+`</tbody></table></div>
+  <p class="small mute">Confidence is a rough score from sample size and spread, not a probability. Greyed trains have arrived or are cancelled. Already on a train that is running late? Choose "I'm on this train" to be warned about your connection.</p>`;
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const t=trains.find(x=>x.train_no===b.dataset.add);
+   if(legs.length&&legs[legs.length-1].to!==t.from){$("#wmsg").innerHTML=`<span class="bad">The next train must start at ${esc(legs[legs.length-1].to)}.</span>`;return}
+   if(!legs.length)tripDate=$("#d").value;legs.push({train_no:t.train_no,from:t.from,to:t.to,name:t.name});
+   $("#wmsg").innerHTML=`<span class="info">Train ${legs.length} added. For a connection, search from ${esc(t.to)} to your final station and select the next train, and choose the time you need to change trains.</span>`;renderLegs()})}
+function renderLegs(){
+  $("#legs").innerHTML=legs.length?legs.map((l,i)=>`<span class="chip">${i+1}. ${esc(l.train_no)} ${esc(l.from)} to ${esc(l.to)} <a href="#" data-rm="${i}" aria-label="Remove train ${i+1}">remove</a></span>`).join(""):'<span class="mute small">Select a train from the results.</span>';
+  document.querySelectorAll("[data-rm]").forEach(a=>a.onclick=e=>{e.preventDefault();legs.splice(+a.dataset.rm);renderLegs()});
+  $("#watch").disabled=!legs.length;
+  if(legs.length){$("#f").value=legs[legs.length-1].to;$("#t").value="";$("#t").focus()}}
+$("#watch").onclick=async()=>{
+  $("#wmsg").textContent="Creating your subscription...";
+  try{const r=await api("/journeys",{method:"POST",body:JSON.stringify({email:$("#em").value,date:tripDate,min_transfer:+$("#mt").value,legs:legs.map(({train_no,from,to})=>({train_no,from,to}))})});
+   const ids=JSON.parse(localStorage.rsJourneys||"[]");ids.unshift({id:r.journey_id,label:legs.map(l=>l.train_no).join(" + ")+" on "+tripDate});localStorage.rsJourneys=JSON.stringify(ids.slice(0,8));
+   legs=[];renderLegs();$("#wmsg").innerHTML='<span class="ok">Subscribed. Open the confirmation email from AWS and click the link, or alerts will not be delivered.</span>';
+   location.hash="j="+r.journey_id}
+  catch(e){$("#wmsg").innerHTML=`<span class="bad">${esc(e.message)}</span>`}};
+
+/* ---------- journey ---------- */
+function route(){const m=location.hash.match(/j=([0-9a-f]{32})/);
+  if(m){show("journey");openJourney(m[1])}else if(!$("#p-journey").hidden){currentJ=null;clearTimeout(jtimer);listJourneys()}}
+window.onhashchange=route;
+function listJourneys(){const ids=JSON.parse(localStorage.rsJourneys||"[]");
+  $("#jv").innerHTML=`<div class="card"><h2>My journeys</h2><div class="body">`+(ids.length?ids.map(i=>`<p><a href="#j=${i.id}">${esc(i.label)}</a></p>`).join(""):'<p class="mute">You have no journeys yet. Search for trains and choose Subscribe and watch.</p>')+`</div></div>`}
+async function openJourney(id){
+  currentJ=id;clearTimeout(jtimer);
+  try{const j=await api("/journeys/"+id);if(currentJ!==id)return;renderJourney(j);
+    if(j.status!=="COMPLETED")jtimer=setTimeout(()=>openJourney(id),60000)}
+  catch(e){$("#jv").innerHTML=`<div class="card"><h2>My journey</h2><div class="body"><p class="bad">${esc(e.message)}</p></div></div>`}}
+function renderJourney(j){
+  const ev=j.evaluation,done=j.status==="COMPLETED";
+  const L={ON_TRACK:["ok","On track"],DELAYED:["warn","Delayed"],AT_RISK:["warn","Connection at risk"],BROKEN:["bad","Connection likely to be missed"],CANCELLED:["bad","A train is cancelled"],UNKNOWN:["mute","Not enough data to predict yet"]};
+  const [c,label]=done?["ok","Journey complete"]:(L[ev.overall]||L.UNKNOWN);
+  const legsHtml=ev.legs.map(l=>{const p=l.arr,late=Math.max(0,Math.min(p.pred||0,180)),g=100-late/180*100;const [lc,lf]=LEG[l.leg_status]||LEG.NO_DATA;
+   return `<div class="leg"><div><span class="tn">${esc(l.train_no)}</span> ${esc(l.name)} <span class="badge ${lc}">${esc(lf({from:l.from,to:l.to,start_date:l.start_date,from_is_origin:l.from_is_origin}))}</span></div>
+   <div class="small mute">${esc(l.from)} to ${esc(l.to)}</div>
+   <div class="track" role="img" aria-label="Predicted delay ${p.pred??"unknown"} minutes"><i class="g" style="width:${p.pred==null?100:g}%"></i><i class="r" style="width:${p.pred==null?0:late/180*100}%"></i></div>
+   <div>${p.pred==null?`No estimate: only ${p.n} past runs on record.`:`${l.leg_status==="ARRIVED"?"Arrived":"Expected"} <b>${when(l.predicted_arrival)}</b> against scheduled <b>${when(l.sched_arr)}</b> (${dur(p.pred,true)}${p.lo!=null&&p.lo!==p.hi?`, likely ${dur(p.lo,true)} to ${dur(p.hi,true)}`:""})`}</div>
+   <div class="small mute">${esc(BASIS[p.basis]||p.basis)} · confidence ${p.conf}${l.live.delay!=null?` · last reported ${dur(l.live.delay,true)} at ${esc(l.live.last_station)}`:""}${l.provider_update?` · provider updated ${hm(l.provider_update)} IST`:""}</div>
+   ${l.provider_stale?`<div class="note warn small">Live data may be outdated: the provider last updated ${dur(l.data_age_min)} ago.</div>`:""}</div>`}).join("");
+  const conns=ev.connections.map(x=>`<div class="conn ${x.level==="OK"?"ok":x.level==="BROKEN"?"bad":"warn"}"><b>Change at ${esc(x.at)}:</b> you need ${dur(x.min_transfer)} to change; ${x.slack==null?"spare time unknown":x.slack>=0?dur(x.slack)+" to spare":"short by "+dur(-x.slack)}${x.miss_probability!=null?`; ${Math.round(x.miss_probability*100)}% of similar past runs missed it`:""}${x.next_assumed_on_time?" (next train assumed on time)":""}</div>`).join("");
+  $("#jv").innerHTML=`<div class="card"><h2>My journey</h2><div class="body">
+   <p class="status ${c}">${label}</p>
+   <p class="small mute">Journey date ${esc(j.date)} · alerts to ${esc(j.email)} · ${done?"alerts have stopped":j.sns==="CONFIRMED"?"subscription confirmed":'<span class="bad">confirm the AWS email to receive alerts</span>'}</p>
+   ${done?'<div class="note ok">You have arrived. This journey is complete and alerts have stopped automatically.</div>':""}
+   ${legsHtml}${conns}
+   <div class="row">${done?"":'<button class="btn" id="rf">Refresh now</button> <button class="btn ghost" id="del">Stop watching</button>'}<a href="#" id="back">All journeys</a></div></div></div>
+   <div id="altbox"></div>`;
+  $("#back").onclick=e=>{e.preventDefault();location.hash="";currentJ=null;clearTimeout(jtimer);listJourneys()};
+  if(!done){$("#rf").onclick=()=>openJourney(j.journey_id);
+   $("#del").onclick=async()=>{if(!confirm("Stop watching this journey? You will no longer receive alerts."))return;await api("/journeys/"+j.journey_id,{method:"DELETE"});location.hash="";currentJ=null;clearTimeout(jtimer);listJourneys()};
+   loadAlts(j.journey_id,false)}}
+async function loadAlts(id,refresh){
+  const box=$("#altbox");box.innerHTML='<div class="card"><h2>Better plans</h2><div class="body"><p class="mute">Checking other trains...</p></div></div>';
+  try{const a=await api(`/journeys/${id}/alternatives${refresh?"?refresh=1":""}`);let h="";
+   if(a.mode==="none")h=`<p class="mute">${esc(a.note||"")}</p>`;
+   else if(a.chosen_is_best===true)h='<div class="note ok"><b>Your plan is already the best option.</b> No other train is predicted to beat it, so no change is suggested.</div>';
+   else if(!a.alternatives.length)h=`<p class="mute">${esc(a.note||"No better option found right now.")}</p>`;
+   else{const intro={improve:"These trains are predicted to reach your destination earlier than your current plan, best first.",repair:"Your connection is likely to be missed. These are the next services you could take from the change station, best first.",replace:"A train on your journey is cancelled. These replacements are available, best first."}[a.mode];
+    h=`<div class="note">${intro}</div><div class="scroll"><table><thead><tr><th>Option</th><th>Train</th><th>Departs</th><th>Arrives</th><th>Saves</th><th>Confidence</th><th></th></tr></thead><tbody>`+
+     a.alternatives.map(x=>`<tr><td><span class="rank ${x.rank===1?"best":""}">${x.rank}</span></td><td><span class="tn">${esc(x.train_no)}</span><div>${esc(x.name)}</div></td><td>${when(x.dep)}</td><td>${x.arr?when(x.arr):"unrated"}</td><td>${x.saves_min?`<b class="ok">${dur(x.saves_min)}</b>`:"-"}</td><td>${x.conf}</td><td><button class="btn sm" data-rank="${x.rank}">Switch</button></td></tr>`).join("")+"</tbody></table></div>"}
+   box.innerHTML=`<div class="card"><h2>Better plans</h2><div class="body">${h}<div class="row"><button class="btn ghost sm" id="recheck">Re-check</button></div><div id="aerr"></div></div></div>`;
+   $("#recheck").onclick=()=>loadAlts(id,true);
+   box.querySelectorAll("[data-rank]").forEach(b=>b.onclick=async()=>{try{await api(`/journeys/${id}/accept`,{method:"POST",body:JSON.stringify({alts_id:a.alts_id,rank:+b.dataset.rank})});openJourney(id)}catch(e){$("#aerr").innerHTML=`<p class="bad">${esc(e.message)}</p>`}})
+  }catch(e){box.innerHTML=`<div class="card"><h2>Better plans</h2><div class="body"><p class="bad">${esc(e.message)}</p></div></div>`}}
+
+/* ---------- forecast ---------- */
+$("#fgo").onclick=async()=>{const out=$("#fres");out.innerHTML='<p class="mute">Loading...</p>';
+  try{const f=await api(`/forecast?train=${encodeURIComponent($("#ft").value)}&date=${$("#fd").value}`);
+   out.innerHTML=`<p class="small mute">Train ${esc(f.train_no)} on ${esc(f.date)}. ${f.source==="computed_now"?"Computed just now":"Generated overnight"} from <b>${f.history_days} past runs</b> in the last ${f.window_days} days (minimum ${f.min_history_days}), latest run ${esc(f.based_on||"-")}. Latest-day anomaly: ${f.anomaly_min>=0?"+":""}${f.anomaly_min} min; carry-over weight ${f.alpha}${f.alpha===0?" (the model found yesterday's lateness does not help, so this is the typical delay)":""}.${f.runs_on_target===false?' <b class="warn">This train has not run on this weekday in the data we hold.</b>':""}</p>
+   <div class="scroll"><table><thead><tr><th>Station</th><th>Typical delay</th><th>Forecast delay</th></tr></thead><tbody>`+f.stations.map(s=>`<tr><td>${esc(s.name||s.station)} <span class="sub">${esc(s.station)}</span></td><td>${dur(s.baseline_delay,true)}</td><td><b>${dur(s.forecast_delay,true)}</b></td></tr>`).join("")+"</tbody></table></div>"}
+  catch(e){out.innerHTML=`<p class="bad">${esc(e.message)}</p>`}};
+route();
+</script>
+</body></html>

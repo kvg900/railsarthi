@@ -1,0 +1,36 @@
+{
+ "success": true,
+ "data": {
+  "trainInfo": {
+   "train_no": "12345",
+   "train_name": "SARAIGHAT EXP",
+   "running_days": "1111111"
+  },
+  "route": [
+   {
+    "stnCode": "HWH",
+    "stnName": "HOWRAH JN",
+    "arrival": "--",
+    "departure": "16:05",
+    "day": "1",
+    "distance": "0"
+   },
+   {
+    "stnCode": "ASN",
+    "stnName": "ASANSOL JN",
+    "arrival": "18:47",
+    "departure": "18:49",
+    "day": "1",
+    "distance": "200"
+   },
+   {
+    "stnCode": "GHY",
+    "stnName": "GUWAHATI",
+    "arrival": "09:40",
+    "departure": "--",
+    "day": "2",
+    "distance": "998"
+   }
+  ]
+ }
+}

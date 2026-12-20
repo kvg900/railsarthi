@@ -1,0 +1,180 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: RailSarthi - delay prediction, SNS alerts and alternative routes for Indian trains
+
+Parameters:
+  RailKitBaseUrl:
+    Type: String
+    Default: https://api.railkit.in
+    Description: RailKit API base URL (no trailing slash). REST access needs RailKit's Advance or Scale plan.
+  RailKitApiKeyParam:
+    Type: String
+    Default: /railsarthi/railkit_api_key
+    Description: SSM SecureString parameter holding the RailKit API key
+  RailKitAuthHeader:
+    Type: String
+    Default: x-api-key
+  AppUrl:
+    Type: String
+    Default: ''
+    Description: Where the frontend is hosted (used in alert emails). Optional.
+  AllowedOrigin:
+    Type: String
+    Default: '*'
+    Description: CORS origin for the frontend. Restrict this in production.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    CodeUri: backend/
+    MemorySize: 512
+    Environment:
+      Variables:
+        OBS_TABLE: !Ref ObservationsTable
+        JOURNEY_TABLE: !Ref JourneysTable
+        META_TABLE: !Ref MetaTable
+        RAILKIT_BASE_URL: !Ref RailKitBaseUrl
+        RAILKIT_API_KEY_PARAM: !Ref RailKitApiKeyParam
+        RAILKIT_AUTH_HEADER: !Ref RailKitAuthHeader
+        APP_URL: !Ref AppUrl
+
+Resources:
+  # ---------------- data ----------------
+  ObservationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: train, AttributeType: S}
+        - {AttributeName: sk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: train, KeyType: HASH}
+        - {AttributeName: sk, KeyType: RANGE}
+      TimeToLiveSpecification: {AttributeName: ttl, Enabled: true}
+
+  JourneysTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: journey_id, AttributeType: S}
+        - {AttributeName: active, AttributeType: S}
+        - {AttributeName: date, AttributeType: S}
+      KeySchema:
+        - {AttributeName: journey_id, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: ActiveIndex          # sparse: only journeys with attribute `active`
+          KeySchema:
+            - {AttributeName: active, KeyType: HASH}
+            - {AttributeName: date, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+      TimeToLiveSpecification: {AttributeName: ttl, Enabled: true}
+
+  MetaTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: pk, AttributeType: S}
+        - {AttributeName: sk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: pk, KeyType: HASH}
+        - {AttributeName: sk, KeyType: RANGE}
+      TimeToLiveSpecification: {AttributeName: ttl, Enabled: true}
+
+  # ---------------- HTTP API ----------------
+  RailSarthiApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, DELETE, OPTIONS]
+        AllowHeaders: [content-type]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: api.handler
+      Timeout: 29
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref ObservationsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref JourneysTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref MetaTable}
+        - SSMParameterReadPolicy: {ParameterName: railsarthi/railkit_api_key}
+        - Statement:
+            - Effect: Allow
+              Action: [sns:CreateTopic, sns:DeleteTopic, sns:Subscribe, sns:Publish, sns:ListSubscriptionsByTopic]
+              Resource: !Sub arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:rs-*
+      Events:
+        Health:       {Type: HttpApi, Properties: {ApiId: !Ref RailSarthiApi, Path: /health, Method: GET}}
+        Trains:       {Type: HttpApi, Properties: {ApiId: !Ref RailSarthiApi, Path: /trains, Method: GET}}
+        CreateJourney: {Type: HttpApi, Properties: {ApiId: !Ref RailSarthiApi, Path: /journeys, Method: POST}}
+        GetJourney:   {Type: HttpApi, Properties: {ApiId: !Ref RailSarthiApi, Path: '/journeys/{id}', Method: GET}}
+        DeleteJourney: {Type: HttpApi, Properties: {ApiId: !Ref RailSarthiApi, Path: '/journeys/{id}', Method: DELETE}}
+        Alternatives: {Type: HttpApi, Properties: {ApiId: !Ref RailSarthiApi, Path: '/journeys/{id}/alternatives', Method: GET}}
+        Accept:       {Type: HttpApi, Properties: {ApiId: !Ref RailSarthiApi, Path: '/journeys/{id}/accept', Method: POST}}
+        Forecast:     {Type: HttpApi, Properties: {ApiId: !Ref RailSarthiApi, Path: /forecast, Method: GET}}
+        Model:        {Type: HttpApi, Properties: {ApiId: !Ref RailSarthiApi, Path: /model, Method: GET}}
+
+  # ---------------- scheduled jobs ----------------
+  PollerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: poller.handler
+      Timeout: 120
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref ObservationsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref JourneysTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref MetaTable}
+        - SSMParameterReadPolicy: {ParameterName: railsarthi/railkit_api_key}
+      Events:
+        Every15Min: {Type: Schedule, Properties: {Schedule: rate(15 minutes)}}
+
+  CheckerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: checker.handler
+      Timeout: 240
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref ObservationsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref JourneysTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref MetaTable}
+        - SSMParameterReadPolicy: {ParameterName: railsarthi/railkit_api_key}
+        - Statement:
+            - Effect: Allow
+              Action: [sns:Publish, sns:ListSubscriptionsByTopic]
+              Resource: !Sub arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:rs-*
+      Events:
+        Every15Min: {Type: Schedule, Properties: {Schedule: rate(15 minutes)}}
+
+  NightlyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: nightly.handler
+      Timeout: 900
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref ObservationsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref MetaTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref JourneysTable}
+        - Statement:
+            - Effect: Allow
+              Action: [sns:DeleteTopic]
+              Resource: !Sub arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:rs-*
+        - SSMParameterReadPolicy: {ParameterName: railsarthi/railkit_api_key}
+      Events:
+        Settle:                      # 02:00 IST = 20:30 UTC
+          Type: Schedule
+          Properties: {Schedule: 'cron(30 20 * * ? *)', Input: '{"phase": "settle"}'}
+        Evening:                     # 21:00 IST = 15:30 UTC
+          Type: Schedule
+          Properties: {Schedule: 'cron(30 15 * * ? *)', Input: '{"phase": "evening"}'}
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${RailSarthiApi}.execute-api.${AWS::Region}.amazonaws.com
+  ObservationsTable: {Value: !Ref ObservationsTable}
+  JourneysTable: {Value: !Ref JourneysTable}
+  MetaTable: {Value: !Ref MetaTable}

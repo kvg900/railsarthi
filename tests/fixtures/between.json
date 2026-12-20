@@ -1,0 +1,13 @@
+{
+ "success": true,
+ "data": [
+  {
+   "train_no": "12904",
+   "train_name": "GOLDEN TEMPLE M",
+   "from_stn_code": "NZM",
+   "to_stn_code": "BDTS",
+   "from_time": "04:00",
+   "to_time": "23:55"
+  }
+ ]
+}

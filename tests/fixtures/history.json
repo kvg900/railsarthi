@@ -1,0 +1,49 @@
+{
+ "success": true,
+ "data": {
+  "trainNo": "12301",
+  "journeyDate": "11-06-2026",
+  "stations": [
+   {
+    "stationCode": "HWH",
+    "stationName": "HOWRAH JN",
+    "arrival": {
+     "scheduled": "SRC",
+     "actual": "SRC"
+    },
+    "departure": {
+     "scheduled": "16:50 11-Jun",
+     "actual": "16:50 11-Jun",
+     "delay": "On Time"
+    }
+   },
+   {
+    "stationCode": "ASN",
+    "stationName": "ASANSOL JN.",
+    "arrival": {
+     "scheduled": "18:47 11-Jun",
+     "actual": "19:03 11-Jun",
+     "delay": "16 Min"
+    },
+    "departure": {
+     "scheduled": "18:49 11-Jun",
+     "actual": "19:05 11-Jun",
+     "delay": "16 Min"
+    }
+   },
+   {
+    "stationCode": "NDLS",
+    "stationName": "NEW DELHI",
+    "arrival": {
+     "scheduled": "10:05 12-Jun",
+     "actual": "10:13 12-Jun",
+     "delay": "8 Min"
+    },
+    "departure": {
+     "scheduled": "DSTN",
+     "actual": "DSTN"
+    }
+   }
+  ]
+ }
+}

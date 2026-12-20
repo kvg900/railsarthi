@@ -1,0 +1,30 @@
+{
+ "success": true,
+ "data": {
+  "trainNo": "12342",
+  "summary": {
+   "totalRuns": 92,
+   "averageDelayMinutes": 14.5
+  },
+  "stations": [
+   {
+    "stationCode": "ASN",
+    "arrival": {
+     "averageDelayMinutes": null
+    },
+    "departure": {
+     "averageDelayMinutes": 0.6
+    }
+   },
+   {
+    "stationCode": "RNG",
+    "arrival": {
+     "averageDelayMinutes": 10.2
+    },
+    "departure": {
+     "averageDelayMinutes": 10
+    }
+   }
+  ]
+ }
+}

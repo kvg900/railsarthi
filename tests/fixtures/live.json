@@ -1,0 +1,69 @@
+{
+ "success": true,
+ "data": {
+  "trainNo": "12345",
+  "trainName": "SARAIGHAT EXP",
+  "statusNote": "Arrived at ASANSOL JN (ASN)",
+  "currentStationCode": "ASN",
+  "timeline": [
+   {
+    "type": "stoppage",
+    "status": "passed",
+    "stationCode": "HWH",
+    "stationName": "HOWRAH JN",
+    "arrival": {
+     "scheduled": "SRC",
+     "actual": "SRC",
+     "delay": ""
+    },
+    "departure": {
+     "scheduled": "16:05 17-Oct",
+     "actual": "16:06 17-Oct",
+     "delay": "00:01"
+    }
+   },
+   {
+    "type": "intermediate",
+    "status": "passed",
+    "stationCode": "SYAE",
+    "arrival": {
+     "scheduled": "16:10"
+    },
+    "departure": {
+     "scheduled": "16:10"
+    }
+   },
+   {
+    "type": "stoppage",
+    "status": "upcoming",
+    "stationCode": "ASN",
+    "stationName": "ASANSOL JN",
+    "arrival": {
+     "scheduled": "18:47 17-Oct",
+     "actual": "19:07 17-Oct",
+     "delay": "00:20"
+    },
+    "departure": {
+     "scheduled": "18:49 17-Oct",
+     "actual": "",
+     "delay": ""
+    }
+   },
+   {
+    "type": "stoppage",
+    "status": "upcoming",
+    "stationCode": "GHY",
+    "stationName": "GUWAHATI",
+    "arrival": {
+     "scheduled": "09:40 18-Oct",
+     "actual": "",
+     "delay": ""
+    },
+    "departure": {
+     "scheduled": "DSTN",
+     "actual": "DSTN"
+    }
+   }
+  ]
+ }
+}

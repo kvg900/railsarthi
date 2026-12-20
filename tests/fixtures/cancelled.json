@@ -1,0 +1,31 @@
+{
+ "success": true,
+ "summary": {
+  "total": 2
+ },
+ "data": {
+  "fullyCancelledTrains": [
+   {
+    "trainNo": "52451",
+    "journeyDate": "11-11-2026"
+   }
+  ],
+  "partiallyCancelledTrains": [
+   {
+    "trainNo": "11002",
+    "journeyDate": "11-11-2026",
+    "cancelledSegment": {
+     "from": {
+      "code": "DR"
+     },
+     "to": {
+      "code": "CSMT"
+     }
+    }
+   }
+  ]
+ },
+ "scan": {
+  "complete": true
+ }
+}
