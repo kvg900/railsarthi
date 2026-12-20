@@ -4,6 +4,8 @@
 
 [![AWS Serverless](https://img.shields.io/badge/AWS-ap--southeast--2-ff9900?logo=amazonwebservices&logoColor=white)](#aws-services-and-why) [![Stack](https://img.shields.io/badge/SAM%20Stack-railSarthi-232f3e)](#quick-start) [![Runtime](https://img.shields.io/badge/Lambda-Python%203.12-3776ab)](#repo-layout)
 
+### See live at : https://main.d31y3nl2sehup.amplifyapp.com
+### Video Link : https://youtu.be/utfLdAHcOjA
 Built on AWS serverless in `ap-southeast-2` (stack `railSarthi`).
 
 ```mermaid
